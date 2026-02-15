@@ -5,6 +5,27 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Basic Authentication
+const BASIC_USER = process.env.BASIC_USER;
+const BASIC_PASS = process.env.BASIC_PASS;
+
+if (BASIC_USER && BASIC_PASS) {
+  app.use((req, res, next) => {
+    const auth = req.headers.authorization;
+    if (!auth || !auth.startsWith('Basic ')) {
+      res.set('WWW-Authenticate', 'Basic realm="Task Manager"');
+      return res.status(401).send('Authentication required');
+    }
+    const [user, pass] = Buffer.from(auth.split(' ')[1], 'base64')
+      .toString().split(':');
+    if (user === BASIC_USER && pass === BASIC_PASS) {
+      return next();
+    }
+    res.set('WWW-Authenticate', 'Basic realm="Task Manager"');
+    res.status(401).send('Invalid credentials');
+  });
+}
+
 // Middleware
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
