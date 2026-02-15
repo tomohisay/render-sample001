@@ -1,0 +1,19 @@
+databases:
+  - name: sample-db
+    plan: free
+    databaseName: sample_db
+
+services:
+  - type: web
+    name: render-sample001
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sample-db
+          property: connectionString
+      - key: NODE_ENV
+        value: production
